@@ -21,7 +21,7 @@
 <div class="card">
 
 	<div class="bg-light p-4 rounded border m-auto">
-    	<h5 class="mb-3 text-secondary text-center font-weight-bold">Tabla de Verbos de Referencia </h5>
+    	<h5 class="mb-3 text-secondary text-center font-weight-bold">Verbos de Referencia </h5>
 <!-- 1. Creamos una fila y le añadimos 'justify-content-center' para centrar todo su contenido -->
 		<div class="row justify-content-center">
 
@@ -35,8 +35,22 @@
 		</div>
 	</div>	
 <!-- FIN DE LOS INPUTS-->
-<div class="row g-3 mb-3">
+
+    <!-- Filtro 2: Tiempo verbal -->
+<div class="row g-3 mb-3 justify-content-center">
     <!-- Filtro 1: Tipo de verbo -->
+    <div class="col-12 col-md-6">
+        <div class="input-group shadow-sm">
+            <label class="input-group-text bg-danger text-white fw-bold border-danger" for="filtroTiempo">
+                Tiempo verbal
+            </label>
+            <select id="filtroTiempo" class="form-select border-danger">
+                <option value=""> -- </option>
+                <option value="Presente">Presente</option>
+                <option value="Pasado">Pasado</option>
+            </select>
+        </div>
+    </div>
     <div class="col-12 col-md-6">
         <div class="input-group shadow-sm">
             <label class="input-group-text bg-danger text-white fw-bold border-danger" for="filtroTipo">
@@ -46,20 +60,6 @@
                 <option value="">Todos</option>
                 <option value="Regular">Regulares</option>
                 <option value="Irregular">Irregulares</option>
-            </select>
-        </div>
-    </div>
-
-    <!-- Filtro 2: Tiempo verbal -->
-    <div class="col-12 col-md-6">
-        <div class="input-group shadow-sm">
-            <label class="input-group-text bg-danger text-white fw-bold border-danger" for="filtroTiempo">
-                Tiempo verbal
-            </label>
-            <select id="filtroTiempo" class="form-select border-danger">
-                <option value="">Todos</option>
-                <option value="Presente">Presente</option>
-                <option value="Pasado">Pasado</option>
             </select>
         </div>
     </div>
@@ -127,7 +127,5 @@
 	</script>
 	<script src="./js/verbos_ingles_espanol.json"></script>
 	<script src="js/initialization.js"></script>
-	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2906631075237200"
-     crossorigin="anonymous"></script>
  </footer>
 </html>
