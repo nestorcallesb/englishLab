@@ -40,7 +40,24 @@ $(document).ready(function() {
 					return data;
 				}
 			}
-		]
+		],
+		"drawCallback": function() {
+			$('[data-bs-toggle="tooltip"]').not('.tooltip-activo').each(function() {
+				$(this).addClass('tooltip-activo');
+				if ($.fn.tooltip) {
+					// Funciona en Bootstrap 4 y en Bootstrap 5 con jQuery
+					$(this).tooltip({
+						trigger: "hover focus click"
+					});
+				} else if (typeof bootstrap !== "undefined" && bootstrap.Tooltip) {
+					new bootstrap.Tooltip(this, {
+						trigger: "hover focus click"
+					});
+				}
+			});
+		}
+
+
 	});
 
     $("#filtroTipo").on("change", function() {
@@ -76,12 +93,13 @@ $(document).ready(function() {
 		tabla.draw(false);
 	});
 
-	// Evento delegado para que funcione en todas las páginas de DataTables
-	$("#verbos tbody").on("click", ".btn-audio", function() {
+	// 1. Evento para reproducir el audio al hacer clic en 🔊
+	$("#verbos tbody").on("click", ".btn-audio", function(e) {
+		e.stopPropagation(); // Evita abrir la fila responsiva al tocar el botón
 		let palabra = $(this).data("word");
 		const columna = $(this).data("col");
 
-		// Si es "Read" en pasado o participio pasado, se pronuncia como "red"
+		// Ajuste para que el pasado y participio de "Read" suenen como "red"
 		if (palabra.toLowerCase() === "read" && (columna === "pasado" || columna === "participio_pasado")) {
 			palabra = "red";
 		}
@@ -89,19 +107,27 @@ $(document).ready(function() {
 		pronunciar(palabra);
 	});
 
+	// 2. Evento para mostrar la traducción en móvil sin abrir la fila responsiva
+	$("#verbos tbody").on("click", ".verbo-tooltip", function(e) {
+		e.stopPropagation();
+		$('.tooltip-activo').not(this).tooltip('hide');
+	});
+
+
+
 	// 1. Genera dinámicamente los botones de la A a la Z
 	const abecedario = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 	abecedario.forEach(function(letra) {
 		$("#filtroAbecedario").append(
-			`<button type="button" class="btn btn-outline-danger" data-letra="${letra}">${letra}</button>`
+			`<button type="button" class="btn btn-outline-primary" data-letra="${letra}">${letra}</button>`
 		);
 	});
 
 	// 2. Filtra la columna 1 (infinitivo) por la letra inicial usando Regex (^Letra)
 	$("#filtroAbecedario").on("click", "button", function() {
 		// Actualiza el estilo visual del botón activo
-		$("#filtroAbecedario button").removeClass("btn-danger active").addClass("btn-outline-danger");
-		$(this).removeClass("btn-outline-danger").addClass("btn-danger active");
+		$("#filtroAbecedario button").removeClass("btn-primary active").addClass("btn-outline-primary");
+		$(this).removeClass("btn-outline-primary").addClass("btn-primary active");
 
 		const letra = $(this).data("letra");
 
@@ -123,7 +149,7 @@ function renderAudio(col) {
         if (type === "display" && data) {
             return `
                 <div class="d-flex align-items-center">
-                    <button type="button" class="btn btn-sm btn-outline-danger me-2 btn-audio py-0 px-2" data-word="${data}" data-col="${col}" title="Escuchar">🔊</button>
+                    <button type="button" class="btn btn-sm btn-outline-primary me-2 btn-audio py-0 px-2" data-word="${data}" data-col="${col}" title="Escuchar">🔊</button>
                     <span>${data}</span>
                 </div>`;
         }
@@ -181,19 +207,20 @@ function pronunciarRespaldo(palabra) {
 }
 
 function renderVerboConTraduccion(colIngles, colTraduccion) {
-    return function(data, type, row) {
-        if (type === "display" && data) {
-            const traduccion = row[colTraduccion] || "";
-            return `
-                <div class="d-flex align-items-center">
-                    <button type="button" class="btn btn-sm btn-outline-danger me-2 btn-audio py-0 px-2" 
-                            data-word="${data}" data-col="${colIngles}" title="Escuchar pronunciación">🔊</button>
-                    <span class="verbo-tooltip" data-bs-toggle="tooltip" data-bs-placement="top" 
-                          title="${traduccion}" style="cursor: help; border-bottom: 1px dotted #dc3545;">
-                        ${data}
-                    </span>
-                </div>`;
-        }
-        return data;
-    };
+	return function(data, type, row) {
+		if (type === "display" && data) {
+			const traduccion = row[colTraduccion] || "";
+			return `
+				<div class="d-flex align-items-center">
+					<button type="button" class="btn btn-sm btn-outline-primary me-2 btn-audio py-0 px-2" 
+							data-word="${data}" data-col="${colIngles}" title="Escuchar pronunciación">🔊</button>
+					<button type="button" class="btn btn-link p-0 text-dark text-decoration-none verbo-tooltip text-start" 
+							data-bs-toggle="tooltip" data-bs-trigger="hover focus click" data-bs-placement="top" 
+							title="${traduccion}" style="border-bottom: 1px dotted #dc3545; border-radius: 0;">
+						${data}
+					</button>
+				</div>`;
+		}
+		return data;
+	};
 }
