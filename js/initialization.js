@@ -20,15 +20,15 @@ $(document).ready(function() {
 	"columns": [
 			{ data: "id", title: "N°", visible: false },
 			{ data: "infinitivo", title: "Infinitivo", render: renderVerboConTraduccion("infinitivo", "traduccion_infinitivo") },
-			{ data: "traduccion_infinitivo", title: "traduccion infinitivo", visible: false },
-			{ data: "tercera_persona", title: "tercera persona", visible: false, render: renderVerboConTraduccion("tercera_persona", "traduccion_tercera_persona") },
-			{ data: "traduccion_tercera_persona", title: "traduccion tercera persona", visible: false },
-			{ data: "gerundio", title: "gerundio",  render: renderVerboConTraduccion("gerundio", "traduccion_gerundio") },
-			{ data: "traduccion_gerundio", title: "traduccion gerundio", visible: false },
-			{ data: "pasado", title: "pasado", render: renderVerboConTraduccion("pasado", "traduccion_pasado") },
-			{ data: "traduccion_pasado", title: "traduccion pasado", visible: false },
-			{ data: "participio_pasado", title: "participio pasado", visible: false, render: renderVerboConTraduccion("participio_pasado", "traduccion_participio_pasado") },
-			{ data: "traduccion_participio_pasado", title: "traduccion participio pasado", visible: false },
+			{ data: "traduccion_infinitivo", title: "Traduccion infinitivo", visible: false },
+			{ data: "tercera_persona", title: "Tercera persona", visible: false, render: renderVerboConTraduccion("tercera_persona", "traduccion_tercera_persona") },
+			{ data: "traduccion_tercera_persona", title: "Traduccion tercera persona", visible: false },
+			{ data: "gerundio", title: "Gerundio",  render: renderVerboConTraduccion("gerundio", "traduccion_gerundio") },
+			{ data: "traduccion_gerundio", title: "Traduccion gerundio", visible: false },
+			{ data: "pasado", title: "Pasado", render: renderVerboConTraduccion("pasado", "traduccion_pasado") },
+			{ data: "traduccion_pasado", title: "Traduccion pasado", visible: false },
+			{ data: "participio_pasado", title: "Participio pasado", visible: false, render: renderVerboConTraduccion("participio_pasado", "traduccion_participio_pasado") },
+			{ data: "traduccion_participio_pasado", title: "Traduccion participio pasado", visible: false },
 			{ 
 				data: "es_regular", 
 				title: "Tipo",
@@ -60,17 +60,17 @@ $(document).ready(function() {
 
 	});
 
-    $("#filtroTipo").on("change", function() {
-        const valor = $(this).val();
-        
-        if (valor) {
-            // ^ y $ obligan a coincidencia exacta (evita que "Regular" incluya "Irregular")
-            tabla.column(11).search("^" + valor + "$", true, false).draw();
-        } else {
-            // Si elige "Todos", limpia el filtro de esa columna
-            tabla.column(11).search("").draw();
-        }
-    });
+	$("#filtroTipo").on("change", function() {
+		const valor = $(this).val();
+
+		if (valor) {
+		// ^ y $ obligan a coincidencia exacta (evita que "Regular" incluya "Irregular")
+			tabla.column(11).search("^" + valor + "$", true, false).draw();
+		} else {
+		// Si elige "Todos", limpia el filtro de esa columna
+			tabla.column(11).search("").draw();
+		}
+	});
 
 	$("#filtroTiempo").on("change", function() {
 		const valor = $(this).val();
@@ -93,19 +93,99 @@ $(document).ready(function() {
 		tabla.draw(false);
 	});
 
-	// 1. Evento para reproducir el audio al hacer clic en 🔊
-	$("#verbos tbody").on("click", ".btn-audio", function(e) {
-		e.stopPropagation(); // Evita abrir la fila responsiva al tocar el botón
+	// 1. Cambia el evento de audio para que funcione en AMBAS pestañas (Verbos y Pronombres)
+	$("#verbos tbody").off("click", ".btn-audio");
+	$(document).on("click", ".btn-audio", function(e) {
+		e.stopPropagation();
 		let palabra = $(this).data("word");
 		const columna = $(this).data("col");
 
-		// Ajuste para que el pasado y participio de "Read" suenen como "red"
-		if (palabra.toLowerCase() === "read" && (columna === "pasado" || columna === "participio_pasado")) {
+		if (palabra && palabra.toLowerCase() === "read" && (columna === "pasado" || columna === "participio_pasado")) {
 			palabra = "red";
 		}
 
 		pronunciar(palabra);
 	});
+
+	// 2. Rellena la segunda pestaña (#tablaPronombres) con sus botones de audio
+	// Rellena las dos tablas de la pestaña Pronombres y Auxiliares
+	if (typeof tablaPronombresYVerbosBasicos !== "undefined") {
+		const celdaAudio = (texto, traduccion = "") => {
+			const etiquetaTexto = traduccion
+				? `<button type="button" class="btn btn-link p-0 text-dark text-decoration-none verbo-tooltip text-start" 
+						data-bs-toggle="tooltip" data-bs-trigger="hover focus click" data-bs-placement="top" 
+						title="${traduccion}" style="border-bottom: 1px dotted #0d6efd; border-radius: 0;">${texto}</button>`
+				: `<span>${texto}</span>`;
+
+			return `
+				<div class="d-flex align-items-center text-nowrap">
+					<button type="button" class="btn btn-sm btn-outline-primary me-2 mr-2 btn-audio py-0 px-2" data-word="${texto}" title="Escuchar">🔊</button>
+					${etiquetaTexto}
+				</div>`;
+		};
+
+		let filasPronombres = "";
+		let filasAuxiliares = "";
+
+		tablaPronombresYVerbosBasicos.forEach(function(item) {
+			// 1. Filas para la Tabla de Pronombres (ahora con traducción en tooltip)
+			filasPronombres += `
+				<tr>
+					<td class="fw-bold font-weight-bold text-nowrap">${item.sujeto}</td>
+					<td>${celdaAudio(item.pronombre_personal, item.traduccion_pronombre_personal)}</td>
+					<td>${celdaAudio(item.pronombre_objeto, item.traduccion_pronombre_objeto)}</td>
+					<td>${celdaAudio(item.adjetivo_posesivo, item.traduccion_adjetivo_posesivo)}</td>
+					<td>${celdaAudio(item.pronombre_posesivo, item.traduccion_pronombre_posesivo)}</td>
+					<td>${celdaAudio(item.pronombre_reflexivo, item.traduccion_pronombre_reflexivo)}</td>
+				</tr>`;
+
+			// 2. Filas para la Tabla de Auxiliares
+			filasAuxiliares += `
+				<tr>
+					<td class="fw-bold font-weight-bold text-nowrap">${item.sujeto}</td>
+					<td>${celdaAudio(item.pronombre_personal, item.traduccion_pronombre_personal)}</td>
+					<td class="col-afirmativo">${celdaAudio(item.verbo_to_be)}</td>
+					<td class="col-negativo">${celdaAudio(item.negacion_verbo_to_be)}</td>
+					<td class="col-afirmativo">${celdaAudio(item.verbo_to_be_pasado)}</td>
+					<td class="col-negativo">${celdaAudio(item.negacion_verbo_to_be_pasado)}</td>
+					<td class="col-afirmativo">${celdaAudio(item.verbo_auxiliar_presente_perfecto)}</td>
+					<td class="col-negativo">${celdaAudio(item.negacion_verbo_auxiliar_presente_perfecto)}</td>
+					<td class="col-afirmativo">${celdaAudio(item.verbo_auxiliar_do)}</td>
+					<td class="col-negativo">${celdaAudio(item.negacion_verbo_auxiliar_do)}</td>
+				</tr>`;
+		});
+
+		$("#tablaSoloPronombres tbody").html(filasPronombres);
+		$("#tablaSoloAuxiliares tbody").html(filasAuxiliares);
+
+		// Inicializa los tooltips recién creados en la tabla de pronombres
+		$('#tablaSoloPronombres [data-bs-toggle="tooltip"]').each(function() {
+			$(this).addClass('tooltip-activo');
+			if ($.fn.tooltip) {
+				$(this).tooltip({ trigger: "hover focus click" });
+			}
+		});
+	}
+
+	// Cierra tooltips previos al tocar otra palabra en CUALQUIERA de las pestañas
+	$(document).off("click", ".verbo-tooltip").on("click", ".verbo-tooltip", function(e) {
+		e.stopPropagation();
+		$('.tooltip-activo').not(this).tooltip('hide');
+	});
+
+	// Filtro Afirmativo / Negativo en la tabla de Auxiliares
+	$("#filtroFormaAux").on("change", function() {
+		const forma = $(this).val();
+
+		if (forma === "afirmativo") {
+			$("#tablaSoloAuxiliares .col-afirmativo").show();
+			$("#tablaSoloAuxiliares .col-negativo").hide();
+		} else {
+			$("#tablaSoloAuxiliares .col-afirmativo").hide();
+			$("#tablaSoloAuxiliares .col-negativo").show();
+		}
+	}).trigger("change"); // Aplica el filtro inicial automáticamente al cargar
+
 
 	// 2. Evento para mostrar la traducción en móvil sin abrir la fila responsiva
 	$("#verbos tbody").on("click", ".verbo-tooltip", function(e) {
@@ -145,16 +225,16 @@ $(document).ready(function() {
 
 // 1. Helper para generar el botón indicando el tiempo verbal (col)
 function renderAudio(col) {
-    return function(data, type) {
-        if (type === "display" && data) {
-            return `
-                <div class="d-flex align-items-center">
-                    <button type="button" class="btn btn-sm btn-outline-primary me-2 btn-audio py-0 px-2" data-word="${data}" data-col="${col}" title="Escuchar">🔊</button>
-                    <span>${data}</span>
-                </div>`;
-        }
-        return data;
-    };
+	return function(data, type) {
+		if (type === "display" && data) {
+			return `
+				<div class="d-flex align-items-center">
+					<button type="button" class="btn btn-sm btn-outline-primary me-2 btn-audio py-0 px-2" data-word="${data}" data-col="${col}" title="Escuchar">🔊</button>
+					<span>${data}</span>
+				</div>`;
+		}
+		return data;
+	};
 }
 
 
@@ -163,47 +243,47 @@ function renderAudio(col) {
 let audioActual = null;
 
 function pronunciar(texto) {
-    const palabra = texto.trim();
-    const voces = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+	const palabra = texto.trim();
+	const voces = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
 
-    // 1. Prioriza voz nativa si existe (Windows, Mac, Android, iOS)
-    if (voces.length > 0) {
-        window.speechSynthesis.cancel();
-        const mensaje = new SpeechSynthesisUtterance(palabra);
-        mensaje.lang = "en-US";
-        mensaje.rate = 0.9;
-        window.speechSynthesis.speak(mensaje);
-        return;
-    }
+	// 1. Prioriza voz nativa si existe (Windows, Mac, Android, iOS)
+	if (voces.length > 0) {
+		window.speechSynthesis.cancel();
+		const mensaje = new SpeechSynthesisUtterance(palabra);
+		mensaje.lang = "en-US";
+		mensaje.rate = 0.9;
+		window.speechSynthesis.speak(mensaje);
+	return;
+	}
 
-    // 2. Usa ResponsiveVoice v2 si está cargado y listo
-    if (typeof responsiveVoice !== "undefined" && responsiveVoice.isReady()) {
-        responsiveVoice.cancel();
-        responsiveVoice.speak(palabra, "US English Female", {
-            rate: 0.9,
-            onerror: function(err) {
-                console.warn("ResponsiveVoice falló (ej. origen no verificado), usando respaldo:", err);
-                pronunciarRespaldo(palabra);
-            }
-        });
-    } else {
-        // 3. Respaldo automático mientras carga o si se abre en local (file:///)
-        pronunciarRespaldo(palabra);
-    }
+	// 2. Usa ResponsiveVoice v2 si está cargado y listo
+	if (typeof responsiveVoice !== "undefined" && responsiveVoice.isReady()) {
+		responsiveVoice.cancel();
+		responsiveVoice.speak(palabra, "US English Female", {
+			rate: 0.9,
+			onerror: function(err) {
+				console.warn("ResponsiveVoice falló (ej. origen no verificado), usando respaldo:", err);
+				pronunciarRespaldo(palabra);
+			}
+		});
+	} else {
+	// 3. Respaldo automático mientras carga o si se abre en local (file:///)
+		pronunciarRespaldo(palabra);
+	}
 }
 
 let audioRespaldo = null;
 function pronunciarRespaldo(palabra) {
-    if (audioRespaldo) {
-        audioRespaldo.pause();
-        audioRespaldo.currentTime = 0;
-    }
-    audioRespaldo = new Audio();
-    audioRespaldo.referrerPolicy = "no-referrer";
-    audioRespaldo.src = "https://" + "translate." + "googleapis.com" + "/translate_tts?ie=UTF-8&client=gtx&tl=en&q=" + encodeURIComponent(palabra);
+	if (audioRespaldo) {
+		audioRespaldo.pause();
+		audioRespaldo.currentTime = 0;
+	}
+	audioRespaldo = new Audio();
+	audioRespaldo.referrerPolicy = "no-referrer";
+	audioRespaldo.src = "https://" + "translate." + "googleapis.com" + "/translate_tts?ie=UTF-8&client=gtx&tl=en&q=" + encodeURIComponent(palabra);
     audioRespaldo.play().catch(function(e) {
-        if (e.name !== "AbortError") console.error("Error de audio:", e);
-    });
+		if (e.name !== "AbortError") console.error("Error de audio:", e);
+	});
 }
 
 function renderVerboConTraduccion(colIngles, colTraduccion) {
@@ -216,7 +296,7 @@ function renderVerboConTraduccion(colIngles, colTraduccion) {
 							data-word="${data}" data-col="${colIngles}" title="Escuchar pronunciación">🔊</button>
 					<button type="button" class="btn btn-link p-0 text-dark text-decoration-none verbo-tooltip text-start" 
 							data-bs-toggle="tooltip" data-bs-trigger="hover focus click" data-bs-placement="top" 
-							title="${traduccion}" style="border-bottom: 1px dotted #dc3545; border-radius: 0;">
+							title="${traduccion}" style="border-bottom: 1px dotted #0d6efd; border-radius: 0;">
 						${data}
 					</button>
 				</div>`;
